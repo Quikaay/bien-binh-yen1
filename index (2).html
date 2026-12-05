@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141c27" />
+  <title>Bến Bình Yên — Thả Đèn Tâm Sự & Góc Chill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Lora:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #121923;
+      --surface-dark: rgba(20, 28, 39, 0.86);
+      --surface-elevated: rgba(27, 37, 51, 0.92);
+      --paper-bg: #f6f0e4;
+      --paper-edge: #e4d8c3;
+      --paper-ink: #2b241d;
+      --paper-muted: #6b5d4f;
+      --ink-light: #f4efe6;
+      --ink-muted: #b7c0cc;
+      --accent-amber: #e59849;
+      --accent-amber-deep: #c97828;
+      --accent-sage: #6da398;
+      --accent-rose: #d96b6b;
+      --border-subtle: rgba(244, 239, 230, 0.14);
+      --border-warm: rgba(229, 152, 73, 0.34);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Lora', Georgia, serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--ink-light);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Fullscreen Living Painting Canvas */
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: manipulation;
+    }
+
+    /* Subtle atmospheric vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at 50% 45%, transparent 56%, rgba(10, 15, 22, 0.42) 100%);
+    }
+
+    /* Top HUD */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      padding: calc(12px + var(--safe-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-dark);
+      color: var(--ink-light);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--surface-elevated);
+      border-color: rgba(244, 239, 230, 0.28);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-btn:focus-visible {
+      outline: 2px solid var(--accent-amber);
+      outline-offset: 2px;
+    }
+
+    .pill-btn.is-active {
+      background: rgba(229, 152, 73, 0.2);
+      border-color: var(--border-warm);
+      color: #ffd5a1;
+    }
+
+    .pill-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke-width: 1.8;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-sage);
+      flex-shrink: 0;
+    }
+
+    .status-dot.is-playing {
+      background: var(--accent-amber);
+      box-shadow: 0 0 0 3px rgba(229, 152, 73, 0.24);
+    }
+
+    /* Ambient Event Toast (Fishermen calls / Cafe purr / Breeze) */
+    .event-whisper {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 9;
+      max-width: min(90vw, 420px);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(18, 25, 35, 0.78);
+      border: 1px solid var(--border-subtle);
+      color: #efe6d5;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13.5px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .event-whisper.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Scene Switcher Popover */
+    .popover-panel {
+      position: fixed;
+      top: calc(60px + var(--safe-top));
+      left: 16px;
+      z-index: 25;
+      width: min(310px, calc(100vw - 32px));
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+      display: none;
+    }
+
+    .popover-panel.is-open {
+      display: block;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    .popover-panel.is-right {
+      left: auto;
+      right: 16px;
+    }
+
+    .popover-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0 0 10px;
+    }
+
+    .scene-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .scene-opt {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-light);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .scene-opt:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .scene-opt.is-selected {
+      background: rgba(229, 152, 73, 0.18);
+      border-color: var(--border-warm);
+      color: #ffd9a8;
+      font-weight: 500;
+    }
+
+    .scene-opt span.sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Audio Mixer Controls */
+    .slider-row {
+      margin-bottom: 12px;
+    }
+
+    .slider-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-light);
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-amber);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .perf-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Bottom Dock Navigation */
+    .bottom-dock {
+      position: fixed;
+      bottom: calc(14px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      width: min(560px, calc(100vw - 24px));
+      background: var(--surface-dark);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 6px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr 1fr;
+      gap: 6px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-light);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .dock-btn:active {
+      transform: scale(0.97);
+    }
+
+    .dock-btn.is-primary {
+      background: var(--accent-amber);
+      color: #1f160d;
+      font-weight: 600;
+    }
+
+    .dock-btn.is-primary:hover {
+      background: #ee9f4f;
+    }
+
+    .dock-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Modals & Drawers */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(10, 14, 21, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: calc(16px + var(--safe-bottom));
+    }
+
+    .backdrop.is-open {
+      display: flex;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .modal-card {
+      width: min(500px, 100%);
+      max-height: calc(100dvh - 36px - var(--safe-top) - var(--safe-bottom));
+      overflow-y: auto;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      user-select: text;
+    }
+
+    /* Warm Paper Letter Card (Fixes clipped heading & elevated craft) */
+    .paper-card {
+      background: var(--paper-bg);
+      color: var(--paper-ink);
+      border: 1px solid var(--paper-edge);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 4.4vw, 1.65rem);
+      font-weight: 600;
+      line-height: 1.3;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    .modal-subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .paper-card .modal-subtitle {
+      color: var(--paper-muted);
+    }
+
+    .close-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: inherit;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .paper-card .close-btn {
+      border-color: rgba(43, 36, 29, 0.16);
+      background: rgba(43, 36, 29, 0.05);
+    }
+
+    .close-btn:hover {
+      opacity: 0.85;
+    }
+
+    /* Mood Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink-light);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .chip.is-active {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #1e150c;
+      font-weight: 600;
+    }
+
+    .paper-card .chip {
+      border-color: rgba(43, 36, 29, 0.18);
+      background: rgba(43, 36, 29, 0.04);
+      color: var(--paper-ink);
+    }
+
+    .paper-card .chip.is-active {
+      background: var(--paper-ink);
+      border-color: var(--paper-ink);
+      color: var(--paper-bg);
+    }
+
+    /* Encouragement Quote Box */
+    .quote-frame {
+      border-radius: var(--radius-md);
+      padding: 18px 18px 16px;
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(43, 36, 29, 0.12);
+    }
+
+    .quote-text {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.02rem, 3.6vw, 1.18rem);
+      line-height: 1.72;
+      color: var(--paper-ink);
+      overflow-wrap: break-word;
+    }
+
+    .letter-salutation {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--accent-amber-deep);
+      margin: 0 0 10px;
+    }
+
+    .letter-signoff {
+      margin: 14px 0 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14px;
+      color: var(--paper-muted);
+      text-align: right;
+    }
+
+    .quote-footer {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-tag {
+      font-size: 12.5px;
+      color: var(--paper-muted);
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1px solid rgba(43, 36, 29, 0.2);
+      background: var(--paper-ink);
+      color: var(--paper-bg);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      opacity: 0.92;
+    }
+
+    .action-btn.is-amber {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #1f160d;
+      font-weight: 600;
+    }
+
+    .action-btn.is-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-subtle);
+      color: var(--ink-light);
+    }
+
+    /* Lantern Composer Textarea */
+    .lantern-input {
+      width: 100%;
+      min-height: 118px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: rgba(13, 18, 26, 0.65);
+      color: var(--ink-light);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+
+    .lantern-input:focus {
+      border-color: var(--accent-amber);
+    }
+
+    .composer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .prompt-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0 16px;
+    }
+
+    .mini-chip {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    .mini-chip:hover {
+      color: var(--ink-light);
+      border-color: rgba(244, 239, 230, 0.28);
+    }
+
+    /* Lantern Feed List & Reader */
+    .lantern-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .lantern-item {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lantern-item-text {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink-light);
+      overflow-wrap: break-word;
+    }
+
+    .lantern-item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .chill-heart-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink-light);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .chill-heart-btn:active {
+      transform: scale(0.94);
+    }
+
+    .chill-heart-btn.is-loved {
+      background: rgba(217, 107, 107, 0.2);
+      border-color: rgba(217, 107, 107, 0.55);
+      color: #ffb8b8;
+    }
+
+    .chill-heart-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Squishy Mini-Game Stage */
+    .squishy-stage {
+      width: 100%;
+      height: 260px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.08), rgba(12, 17, 25, 0.55));
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .squishy-stage:active {
+      cursor: grabbing;
+    }
+
+    #squishyCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .squishy-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: var(--ink-muted);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      .bottom-dock {
+        grid-template-columns: 1.3fr 1fr 1fr 1fr;
+        gap: 4px;
+        padding: 5px;
+      }
+      .dock-btn {
+        font-size: 11.5px;
+        padding: 6px 6px;
+        gap: 4px;
+      }
+      .dock-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+      .modal-card {
+        padding: 18px 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Living Watercolor / Cel-Shaded Scene Canvas -->
+  <canvas id="sceneCanvas" aria-label="Khung cảnh thư giãn chuyển động theo thời gian thực"></canvas>
+  <div class="vignette"></div>
+
+  <!-- Top Controls -->
+  <header class="top-bar">
+    <div class="hud-group">
+      <button type="button" class="pill-btn" id="sceneToggleBtn" aria-expanded="false" aria-controls="scenePopover">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <span id="currentSceneLabel">Tự động</span>
+      </button>
+
+      <button type="button" class="pill-btn" id="petrerollBtn" style="display:none;" title="Đổi người bạn thú cưng hôm nay">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"></path>
+        </svg>
+        <span id="petNameLabel">Bạn nhỏ</span>
+      </button>
+    </div>
+
+    <div class="hud-group">
+      <button type="button" class="pill-btn" id="audioToggleBtn" aria-label="Bật hoặc tắt âm nhạc">
+        <span class="status-dot" id="audioStatusDot"></span>
+        <span id="audioBtnText">Bật nhạc êm</span>
+      </button>
+      <button type="button" class="pill-btn" id="mixerToggleBtn" aria-label="Tùy chỉnh âm thanh và đồ họa" aria-expanded="false" aria-controls="mixerPopover">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Event Subtitle (Fishermen calls, waves, animal reaction) -->
+  <div class="event-whisper" id="eventWhisper" role="status" aria-live="polite"></div>
+
+  <!-- Scene Popover -->
+  <div class="popover-panel" id="scenePopover" role="dialog" aria-label="Chọn khung cảnh">
+    <p class="popover-title">Khung cảnh theo nhịp ngày</p>
+    <div class="scene-options" id="sceneOptions">
+      <button type="button" class="scene-opt is-selected" data-scene="auto">
+        <span>Tự động theo giờ thực</span>
+        <span class="sub" id="clockPreview">--:--</span>
+      </button>
+      <button type="button" class="scene-opt" data-scene="dawn">
+        <span>Bình minh bãi biển</span>
+        <span class="sub">05:00 – 07:30</span>
+      </button>
+      <button type="button" class="scene-opt" data-scene="cafe">
+        <span>Quán cà phê động vật</span>
+        <span class="sub">Giờ đi làm</span>
+      </button>
+      <button type="button" class="scene-opt" data-scene="sunset">
+        <span>Hoàng hôn bãi biển</span>
+        <span class="sub">16:30 – 19:00</span>
+      </button>
+      <button type="button" class="scene-opt" data-scene="night">
+        <span>Đêm biển hoa đăng</span>
+        <span class="sub">19:00 – 05:00</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Audio & Performance Popover -->
+  <div class="popover-panel is-right" id="mixerPopover" role="dialog" aria-label="Âm thanh và hiệu năng">
+    <p class="popover-title">Hòa âm & Hiệu năng</p>
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Đàn Electric Piano & Bass</span>
+        <span id="musicVolVal">70%</span>
+      </div>
+      <input type="range" id="musicVolSlider" min="0" max="100" value="70" />
+    </div>
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Tiếng sóng, thuyền & quán</span>
+        <span id="ambienceVolVal">55%</span>
+      </div>
+      <input type="range" id="ambienceVolSlider" min="0" max="100" value="55" />
+    </div>
+    <div class="perf-row">
+      <span>Chế độ máy yếu (tiết kiệm pin)</span>
+      <input type="checkbox" id="lowEndToggle" />
+    </div>
+  </div>
+
+  <!-- Bottom Dock -->
+  <nav class="bottom-dock" aria-label="Thanh công cụ thư giãn">
+    <button type="button" class="dock-btn is-primary" id="openReleaseBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2L15 8L21 9L16.5 14L18 20L12 17L6 20L7.5 14L3 9L9 8L12 2Z"></path>
+      </svg>
+      <span>Thả đèn</span>
+    </button>
+
+    <button type="button" class="dock-btn" id="openSkyListBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+      </svg>
+      <span>Đồng chill</span>
+    </button>
+
+    <button type="button" class="dock-btn" id="openNotesBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+      </svg>
+      <span>Lời nhắn</span>
+    </button>
+
+    <button type="button" class="dock-btn" id="openSquishyBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3c-4.97 0-9 3.58-9 8 0 3.07 2.1 5.72 5 6.95V20a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.05c2.9-1.23 5-3.88 5-6.95 0-4.42-4.03-8-9-8Z"></path>
+      </svg>
+      <span>Squishy</span>
+    </button>
+  </nav>
+
+  <!-- Modal 1: Release Lantern Composer -->
+  <div class="backdrop" id="releaseBackdrop" role="dialog" aria-modal="true" aria-labelledby="releaseTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="releaseTitle">Gửi tâm sự vào chiếc đèn</h2>
+          <p class="modal-subtitle">Ẩn danh hoàn toàn. Sau khi thả, một bức thư hồi âm sẽ gửi riêng cho bạn.</p>
+        </div>
+        <button type="button" class="close-btn" data-close="releaseBackdrop" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="chip-row" id="releaseMoodChips">
+        <button type="button" class="chip is-active" data-mood="binh-yen">Bình yên</button>
+        <button type="button" class="chip" data-mood="vung-vang">Vững vàng</button>
+        <button type="button" class="chip" data-mood="nghi-ngoi">Nghỉ ngơi</button>
+        <button type="button" class="chip" data-mood="trut-long">Trút bầu tâm sự</button>
+      </div>
+
+      <textarea class="lantern-input" id="lanternTextarea" maxlength="280" placeholder="Hôm nay lòng bạn đang nặng điều gì, hay có điều nhỏ bé nào muốn gửi đi..."></textarea>
+
+      <div class="composer-meta">
+        <span id="dbSyncBadge">Kết nối cộng đồng đồng chill</span>
+        <span><span id="charCount">0</span>/280</span>
+      </div>
+
+      <div class="prompt-suggestions" id="promptSuggestions">
+        <button type="button" class="mini-chip" data-fill="Hôm nay đi làm về mệt rã rời, chỉ muốn ngồi im nghe tiếng sóng một lúc.">Mệt sau giờ làm</button>
+        <button type="button" class="mini-chip" data-fill="Có những nỗi buồn không gọi tên được, mong ai đó đọc được cũng thấy nhẹ lòng hơn.">Buồn vu vơ</button>
+        <button type="button" class="mini-chip" data-fill="Đêm nay hơi khó ngủ, mong ngày mai mọi chuyện sẽ dịu dàng hơn một chút.">Khó ngủ đêm nay</button>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="action-btn is-ghost" data-close="releaseBackdrop">Để sau</button>
+        <button type="button" class="action-btn is-amber" id="submitLanternBtn">Thả đèn đi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Reply Letter (After Releasing Lantern) -->
+  <div class="backdrop" id="replyLetterBackdrop" role="dialog" aria-modal="true" aria-labelledby="replyLetterTitle">
+    <div class="modal-card paper-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="replyLetterTitle">Thư hồi âm gửi riêng bạn</h2>
+          <p class="modal-subtitle">Chiếc đèn của bạn đã trôi đi, và sóng mang về một lá thư nhỏ.</p>
+        </div>
+        <button type="button" class="close-btn" data-close="replyLetterBackdrop" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="quote-frame">
+        <p class="letter-salutation" id="replySalutation">Gửi người vừa thả đèn,</p>
+        <p class="quote-text" id="replyBody"></p>
+        <p class="letter-signoff" id="replySignoff">— Một người đồng chill bên bờ sóng</p>
+      </div>
+
+      <div class="quote-footer">
+        <span class="meta-tag" id="replyLetterCounter">Thư độc bản không lặp lại</span>
+        <button type="button" class="action-btn" id="anotherReplyBtn">Đọc thêm một lá thư khác</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Gentle Messages Card (Upgraded from Screenshot) -->
+  <div class="backdrop" id="notesBackdrop" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+    <div class="modal-card paper-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="notesTitle">Những lời nhắn dịu dàng cho hôm nay</h2>
+          <p class="modal-subtitle">Mỗi lần mở là một lời nhắn mới, tự động tránh lặp lại các câu đã đọc.</p>
+        </div>
+        <button type="button" class="close-btn" data-close="notesBackdrop" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="chip-row" id="noteCategoryChips">
+        <button type="button" class="chip is-active" data-cat="all">Tất cả</button>
+        <button type="button" class="chip" data-cat="binh-yen">Bình yên</button>
+        <button type="button" class="chip" data-cat="vung-vang">Vững vàng</button>
+        <button type="button" class="chip" data-cat="nghi-ngoi">Nghỉ ngơi</button>
+      </div>
+
+      <div class="quote-frame">
+        <p class="quote-text" id="noteQuoteText"></p>
+      </div>
+
+      <div class="quote-footer">
+        <span class="meta-tag" id="noteTopicLabel">Chủ đề: Bình yên</span>
+        <button type="button" class="action-btn" id="nextNoteBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>Lời nhắn khác</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Shared Lanterns & "Đồng chill" Community Feed -->
+  <div class="backdrop" id="skyListBackdrop" role="dialog" aria-modal="true" aria-labelledby="skyListTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="skyListTitle">Những chiếc đèn đang trôi</h2>
+          <p class="modal-subtitle">Chạm tim Đồng chill để lặng lẽ ngồi cùng tâm sự của ai đó.</p>
+        </div>
+        <button type="button" class="close-btn" data-close="skyListBackdrop" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="lantern-list" id="lanternListContainer"></div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Single Floating Lantern Reader (When tapping a lantern on canvas) -->
+  <div class="backdrop" id="singleLanternBackdrop" role="dialog" aria-modal="true" aria-labelledby="singleLanternTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="singleLanternTitle">Một chiếc đèn trôi ngang</h2>
+          <p class="modal-subtitle" id="singleLanternMeta">Vừa thả • Bình yên</p>
+        </div>
+        <button type="button" class="close-btn" data-close="singleLanternBackdrop" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="lantern-item">
+        <p class="lantern-item-text" id="singleLanternText"></p>
+        <div class="lantern-item-foot">
+          <span>Gửi một nhịp đồng cảm</span>
+          <button type="button" class="chill-heart-btn" id="singleLanternHeartBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span id="singleLanternHeartCount">0 Đồng chill</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Soft-Body Squishy Mini-Game -->
+  <div class="backdrop" id="squishyBackdrop" role="dialog" aria-modal="true" aria-labelledby="squishyTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="squishyTitle">Góc bóp Squishy xả hơi</h2>
+          <p class="modal-subtitle">Nhấn giữ, kéo hoặc bóp nhẹ để cảm nhận độ đàn hồi êm tay.</p>
+        </div>
+        <button type="button" class="close-btn" data-close="squishyBackdrop" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="chip-row" id="squishyShapeChips">
+        <button type="button" class="chip is-active" data-shape="bun">Bánh bao má hồng</button>
+        <button type="button" class="chip" data-shape="cat">Mèo Mochi</button>
+        <button type="button" class="chip" data-shape="drop">Giọt nước biển</button>
+        <button type="button" class="chip" data-shape="bear">Gấu bông nhỏ</button>
+      </div>
+
+      <div class="squishy-stage" id="squishyStage">
+        <canvas id="squishyCanvas"></canvas>
+        <span class="squishy-hint">Chạm và kéo để bóp • Lượt bóp: <strong id="squishCount">0</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CẤU HÌNH KẾT NỐI SUPABASE & FILE NHẠC TÙY CHỈNH
+       Bạn có thể dán link file .mp3 / .ogg riêng vào AUDIO_TRACKS bên dưới.
+       Nếu để trống "", hệ thống tự chạy bộ đàn Electric Piano & Bass êm dịu.
+    ========================================================================= */
+    const SUPABASE_CONFIG = {
+      url: "https://dfvcrtrvfzocedvqkowp.supabase.co",
+      publishableKey: "sb_publishable_aS6REktlHrTbLYBP6eDaBQ_I4-6qT4x"
+    };
+
+    const AUDIO_TRACKS = {
+      beachMusicUrl: "",     // Ví dụ: "assets/beach-rhodes.mp3"
+      cafeMusicUrl: "",      // Ví dụ: "assets/cafe-acoustic.mp3"
+      fishermenCallUrl: ""   // Ví dụ: "assets/thuong-dan-goi-nhau.mp3"
+    };
+
+    /* =========================================================================
+       2. KHO DỮ LIỆU THƯ HỒI ÂM & LỜI NHẮN CHỐNG LẶP (3 TẦNG TỔ HỢP)
+    ========================================================================= */
+    const ENCOURAGEMENT_BANK = {
+      openings: [
+        { id: "op1", text: "Gửi bạn, người đang ngồi lặng trước khung cảnh này," },
+        { id: "op2", text: "Chào bạn, chiếc đèn nhỏ của bạn vừa trôi qua một đoạn nước rất êm," },
+        { id: "op3", text: "Gửi người bạn đồng chill chưa từng gặp mặt," },
+        { id: "op4", text: "Mong những dòng chữ ngắn này tìm đến đúng lúc bạn cần thở chậm lại," },
+        { id: "op5", text: "Dù ngoài kia hôm nay có vội vã đến đâu, lúc này bạn đang ở một nơi an toàn," },
+        { id: "op6", text: "Cảm ơn bạn vì đã tin tưởng gửi gắm một góc lòng mình vào ngọn đèn nhỏ," },
+        { id: "op7", text: "Giữa rất nhiều tiếng ồn ngoài kia, có một người vừa lặng lẽ đọc tâm sự của bạn," },
+        { id: "op8", text: "Hít một hơi thật sâu nhé, gió ngoài này đang mang bớt phần nặng nề đi rồi," }
+      ],
+      bodies: {
+        "work-burnout": [
+          "Bạn đã gồng mình suốt cả ngày dài để hoàn thành những việc phải làm. Tối nay không cần phải giỏi giang hay mạnh mẽ thêm nữa, chỉ cần cho phép đôi vai được thả lỏng hoàn toàn.",
+          "Áp lực công việc đôi khi khiến mình quên mất bản thân cũng cần được chăm sóc như một cái cây. Tạm gác những đầu việc dang dở sang ngày mai, giờ là lúc bạn thuộc về chính mình.",
+          "Không ai có thể chạy đường dài mà không dừng lại uống nước. Việc bạn thấy mệt hôm nay không phải là yếu đuối, mà là dấu hiệu cơ thể nhắc bạn hãy nghỉ một nhịp thật tử tế.",
+          "Những con số, tin nhắn và kỳ vọng của người khác có thể đợi đến sáng mai. Còn sự bình yên trong đầu bạn ngay lúc này mới là thứ cần được ưu tiên trước nhất."
+        ],
+        "loneliness": [
+          "Có những buổi chiều tự dưng thấy mình lạc lõng giữa dòng người đông đúc. Nhưng ở ngay góc nhỏ này, vẫn có những người đồng chill đang lặng lẽ ngồi cùng nhịp thở với bạn.",
+          "Cảm giác một mình đôi khi hơi lạnh, nhưng nó cũng là khoảng lặng để bạn nghe rõ trái tim mình nhất. Bạn không hề bị bỏ quên đâu, chỉ là đang đi qua một đoạn đường vắng thôi.",
+          "Không sao cả nếu hôm nay bạn chưa tìm được ai để kể hết mọi chuyện. Ngọn đèn bạn vừa thả đã nối một sợi dây ấm áp tới những người cũng đang cần một cái gật đầu đồng cảm."
+        ],
+        "insomnia-night": [
+          "Đêm càng khuya thì những suy nghĩ nhỏ nhặt càng dễ phóng đại lên. Đừng tự trách mình vì chưa ngủ được; cứ nằm yên, nghe tiếng sóng vỗ đều và để tâm trí trôi tự do.",
+          "Nếu giấc ngủ chưa chịu ghé qua, hãy coi đây là khoảng thời gian bạn được nghỉ ngơi trong bóng tối dịu dàng, không điện thoại, không ai làm phiền.",
+          "Mọi lo âu lúc nửa đêm thường trông lớn hơn sự thật vào sáng hôm sau. Nhắm mắt lại một chút nhé, ngày mai mặt trời vẫn mọc và mọi thứ sẽ có lối ra."
+        ],
+        "binh-yen": [
+          "Người lớn khổ nhất là lúc lòng đang rối bời nhưng mở miệng ra vẫn phải nói mình ổn. Nếu hôm nay không ổn thật, bạn cứ im lặng nhìn biển hoặc ngắm mưa cũng được, chẳng ai trách bạn đâu.",
+          "Bình yên không phải là khi mọi sóng gió biến mất, mà là khi bạn tìm được một góc nhỏ để ngồi xuống, uống một ngụm nước ấm và thấy lòng mình dịu lại.",
+          "Có những ngày chẳng có chuyện gì quá lớn xảy ra, nhưng lòng vẫn thấy chùng xuống. Hãy đối xử với bản thân dịu dàng như cách bạn vẫn an ủi một người bạn thân."
+        ],
+        "vung-vang": [
+          "Bạn đã đi qua nhiều ngày khó khăn hơn thế này rồi, và lần này bạn cũng sẽ bước qua được thôi, từng bước chậm rãi cũng được.",
+          "Không cần phải nhìn thấy hết cả con đường dài phía trước. Chỉ cần giữ vững ánh sáng nhỏ ngay dưới chân mình trong hôm nay là đã rất đáng tự hào rồi.",
+          "Sự kiên cường đôi khi không ồn ào. Nó nằm ở việc dù hôm nay rất mệt, bạn vẫn chọn tử tế với cuộc đời và tìm cách vỗ về chính mình."
+        ],
+        "nghi-ngoi": [
+          "Bạn không cần phải chứng minh giá trị của mình bằng việc lúc nào cũng bận rộn. Nghỉ ngơi cũng là một phần quan trọng của hành trình.",
+          "Hãy đặt chiếc ba lô trách nhiệm xuống cạnh ghế một lát. Thế giới ngoài kia vẫn tự quay mà không cần bạn phải gánh vác suốt hai mươi bốn giờ.",
+          "Một giấc ngủ sâu, một bản nhạc êm hay chỉ đơn giản là ngồi ngẩn ngơ nhìn sóng vỗ đều là những món quà bạn xứng đáng nhận được hôm nay."
+        ]
+      },
+      signoffs: [
+        "— Một người đồng chill bên bờ sóng",
+        "— Gửi từ góc quán nhỏ đầy nắng",
+        "— Chúc bạn một đêm thật nhẹ lòng",
+        "— Luôn có người lặng lẽ ủng hộ bạn",
+        "— Hẹn gặp lại khi lòng bạn đã xanh trong"
+      ]
+    };
+
+    const CURATED_GENTLE_NOTES = [
+      { id: "n1", cat: "binh-yen", label: "Bình yên", text: "Người lớn khổ nhất là lúc lòng đang đổ nát nhưng mở miệng ra vẫn phải nói mình ổn. Nếu hôm nay không ổn thật, bạn cứ im lặng nhìn biển cũng được, chẳng ai trách bạn đâu." },
+      { id: "n2", cat: "nghi-ngoi", label: "Nghỉ ngơi", text: "Có những ngày năng lượng chỉ còn mười phần trăm, việc bạn thức dậy, ăn một bữa đàng hoàng và đi hết ngày hôm nay đã là một thành công rồi." },
+      { id: "n3", cat: "vung-vang", label: "Vững vàng", text: "Sóng ngoài khơi có đợt cao đợt thấp, lòng người cũng vậy. Đừng vội kết luận cả cuộc đời chỉ qua một buổi chiều nhiều mây." },
+      { id: "n4", cat: "binh-yen", label: "Bình yên", text: "Không phải câu hỏi nào cũng cần trả lời ngay trong đêm nay. Cứ để thời gian làm lắng xuống những điều còn đục." },
+      { id: "n5", cat: "nghi-ngoi", label: "Nghỉ ngơi", text: "Thả lỏng hai hàng lông mày, hạ thấp đôi vai đang gồng cứng và thở ra thật chậm. Bạn đang ở trong không gian của riêng mình." },
+      { id: "n6", cat: "vung-vang", label: "Vững vàng", text: "Cây cối cũng có mùa rụng lá để giữ nhựa sống bên trong. Nếu bạn đang thu mình lại một chút, đó chỉ là lúc bạn đang hồi sức." },
+      { id: "n7", cat: "binh-yen", label: "Bình yên", text: "Niềm vui đôi khi chỉ nhỏ bằng một tách trà ấm, một chú mèo ngủ gật bên cửa sổ hay một cơn gió biển thổi ngang qua tóc." },
+      { id: "n8", cat: "nghi-ngoi", label: "Nghỉ ngơi", text: "Tắt bớt những tiếng ồn không thuộc về mình. Bạn không có nghĩa vụ phải làm hài lòng tất cả mọi người." },
+      { id: "n9", cat: "vung-vang", label: "Vững vàng", text: "Mỗi bước chân chậm rãi hôm nay đều đang đưa bạn rời xa những điều từng làm bạn tổn thương." },
+      { id: "n10", cat: "binh-yen", label: "Bình yên", text: "Có những nỗi buồn chỉ cần được ngồi cạnh chứ không cần phân tích. Cứ ngồi đây bao lâu tùy thích nhé." },
+      { id: "n11", cat: "nghi-ngoi", label: "Nghỉ ngơi", text: "Đừng mang việc của ngày mai lên giường ngủ tối nay. Hãy trả lại sự tĩnh lặng cho màn đêm." },
+      { id: "n12", cat: "vung-vang", label: "Vững vàng", text: "Dù tiến lên chỉ một milimet mỗi ngày, bạn vẫn đang đi về phía trước chứ không hề đứng yên." }
+    ];
+
+    const FALLBACK_LANTERNS = [
+      { id: "seed-1", content: "Sáng nay đi làm sớm, tự dưng thấy nhớ tiếng sóng biển quê nhà quá.", scene: "dawn", mood: "binh-yen", hearts: 14, created_at: new Date(Date.now() - 1000 * 60 * 18).toISOString() },
+      { id: "seed-2", content: "Mong dự án tuần này trôi chảy để cuối tuần được ngủ một giấc tới trưa.", scene: "cafe", mood: "vung-vang", hearts: 9, created_at: new Date(Date.now() - 1000 * 60 * 42).toISOString() },
+      { id: "seed-3", content: "Hôm nay mình hơi buồn một chút nhưng không sao, ngồi đây nghe nhạc thấy dịu lại nhiều rồi.", scene: "sunset", mood: "nghi-ngoi", hearts: 21, created_at: new Date(Date.now() - 1000 * 60 * 95).toISOString() },
+      { id: "seed-4", content: "Gửi chút bình yên cho ai cũng đang thức khuya một mình giống mình lúc này.", scene: "night", mood: "binh-yen", hearts: 17, created_at: new Date(Date.now() - 1000 * 60 * 150).toISOString() }
+    ];
+
+    /* =========================================================================
+       3. QUẢN LÝ TRẠNG THÁI & LỊCH SỬ KHÔNG LẶP (LOCALSTORAGE)
+    ========================================================================= */
+    const STORAGE_KEYS = {
+      seenLetters: "bby_seen_letters_v2",
+      seenNotes: "bby_seen_notes_v2",
+      lovedLanterns: "bby_loved_lanterns_v2",
+      localLanterns: "bby_local_lanterns_v2",
+      lowEnd: "bby_low_end_v2"
+    };
+
+    function getStoredArray(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function setStoredArray(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr.slice(-180)));
+      } catch {}
+    }
+
+    function detectMoodFromText(text, fallbackMood) {
+      const t = (text || "").toLowerCase();
+      if (/làm|sếp|deadline|công việc|việc|tiền|áp lực|học|thi|mệt/.test(t)) return "work-burnout";
+      if (/một mình|cô đơn|lạc lõng|không ai|buồn/.test(t)) return "loneliness";
+      if (/ngủ|đêm|khuya|thức|mất ngủ/.test(t)) return "insomnia-night";
+      if (ENCOURAGEMENT_BANK.bodies[fallbackMood]) return fallbackMood;
+      return "binh-yen";
+    }
+
+    function generateUniqueReplyLetter(userText, selectedMood) {
+      const detectedCat = detectMoodFromText(userText, selectedMood);
+      const bodiesPool = ENCOURAGEMENT_BANK.bodies[detectedCat] || ENCOURAGEMENT_BANK.bodies["binh-yen"];
+      const seenCombos = new Set(getStoredArray(STORAGE_KEYS.seenLetters));
+
+      let chosen = null;
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const op = ENCOURAGEMENT_BANK.openings[Math.floor(Math.random() * ENCOURAGEMENT_BANK.openings.length)];
+        const bdIdx = Math.floor(Math.random() * bodiesPool.length);
+        const sg = ENCOURAGEMENT_BANK.signoffs[Math.floor(Math.random() * ENCOURAGEMENT_BANK.signoffs.length)];
+        const comboKey = `${op.id}_${detectedCat}_${bdIdx}_${sg}`;
+        if (!seenCombos.has(comboKey)) {
+          chosen = { op: op.text, body: bodiesPool[bdIdx], signoff: sg, key: comboKey };
+          break;
+        }
+      }
+
+      if (!chosen) {
+        seenCombos.clear();
+        const op = ENCOURAGEMENT_BANK.openings[Math.floor(Math.random() * ENCOURAGEMENT_BANK.openings.length)];
+        const bdIdx = Math.floor(Math.random() * bodiesPool.length);
+        const sg = ENCOURAGEMENT_BANK.signoffs[Math.floor(Math.random() * ENCOURAGEMENT_BANK.signoffs.length)];
+        chosen = { op: op.text, body: bodiesPool[bdIdx], signoff: sg, key: `${op.id}_${detectedCat}_${bdIdx}_${sg}` };
+      }
+
+      seenCombos.add(chosen.key);
+      setStoredArray(STORAGE_KEYS.seenLetters, Array.from(seenCombos));
+      return chosen;
+    }
+
+    function getNextUniqueGentleNote(category) {
+      const pool = category === "all"
+        ? CURATED_GENTLE_NOTES
+        : CURATED_GENTLE_NOTES.filter(n => n.cat === category);
+      let seen = getStoredArray(STORAGE_KEYS.seenNotes);
+      let unseen = pool.filter(n => !seen.includes(n.id));
+      if (unseen.length === 0) {
+        seen = seen.filter(id => !pool.some(n => n.id === id));
+        unseen = pool;
+      }
+      const picked = unseen[Math.floor(Math.random() * unseen.length)];
+      seen.push(picked.id);
+      setStoredArray(STORAGE_KEYS.seenNotes, seen);
+      return picked;
+    }
+
+    /* =========================================================================
+       4. KẾT NỐI SUPABASE REST API (NHẸ, NHANH, HỖ TRỢ ĐỒNG CHILL REALTIME)
+    ========================================================================= */
+    let liveLanterns = [...FALLBACK_LANTERNS];
+    let isSupabaseConnected = false;
+
+    const sbHeaders = {
+      "apikey": SUPABASE_CONFIG.publishableKey,
+      "Content-Type": "application/json"
+    };
+    if (SUPABASE_CONFIG.publishableKey.startsWith("eyJ")) {
+      sbHeaders["Authorization"] = `Bearer ${SUPABASE_CONFIG.publishableKey}`;
+    }
+
+    async function fetchLanternsFromSupabase() {
+      const badge = document.getElementById("dbSyncBadge");
+      try {
+        const res = await fetch(
+          `${SUPABASE_CONFIG.url}/rest/v1/lanterns?select=id,content,scene,mood,hearts,created_at&order=created_at.desc&limit=28`,
+          { headers: sbHeaders }
+        );
+        if (!res.ok) throw new Error("Fetch failed");
+        const rows = await res.json();
+        isSupabaseConnected = true;
+        if (badge) badge.textContent = "Đã nối máy chủ Đồng chill trực tuyến";
+
+        const localSaved = getStoredArray(STORAGE_KEYS.localLanterns);
+        const merged = [...rows];
+        for (const loc of localSaved) {
+          if (!merged.some(r => r.content === loc.content)) merged.push(loc);
+        }
+        if (merged.length < 4) {
+          for (const seed of FALLBACK_LANTERNS) {
+            if (!merged.some(r => r.id === seed.id)) merged.push(seed);
+          }
+        }
+        liveLanterns = merged;
+        syncCanvasLanterns();
+        renderLanternFeedList();
+      } catch (err) {
+        isSupabaseConnected = false;
+        if (badge) badge.textContent = "Chế độ ngoại tuyến êm mượt";
+        const localSaved = getStoredArray(STORAGE_KEYS.localLanterns);
+        liveLanterns = [...localSaved, ...FALLBACK_LANTERNS];
+        syncCanvasLanterns();
+        renderLanternFeedList();
+      }
+    }
+
+    async function publishLanternToSupabase(content, scene, mood) {
+      const tempItem = {
+        id: "local-" + Date.now(),
+        content,
+        scene,
+        mood,
+        hearts: 1,
+        created_at: new Date().toISOString()
+      };
+
+      const localSaved = getStoredArray(STORAGE_KEYS.localLanterns);
+      localSaved.unshift(tempItem);
+      setStoredArray(STORAGE_KEYS.localLanterns, localSaved);
+
+      liveLanterns.unshift(tempItem);
+      spawnRisingLantern(tempItem);
+      renderLanternFeedList();
+
+      try {
+        const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/lanterns`, {
+          method: "POST",
+          headers: { ...sbHeaders, "Prefer": "return=representation" },
+          body: JSON.stringify({ content, scene, mood, hearts: 1 })
+        });
+        if (res.ok) {
+          const inserted = await res.json();
+          if (inserted && inserted[0]) {
+            const idx = liveLanterns.findIndex(x => x.id === tempItem.id);
+            if (idx !== -1) liveLanterns[idx] = inserted[0];
+            const cIdx = canvasLanterns.findIndex(c => c.data && c.data.id === tempItem.id);
+            if (cIdx !== -1) canvasLanterns[cIdx].data = inserted[0];
+            renderLanternFeedList();
+          }
+        }
+      } catch {}
+    }
+
+    async function sendChillHeart(lanternId) {
+      const lovedIds = new Set(getStoredArray(STORAGE_KEYS.lovedLanterns));
+      if (lovedIds.has(lanternId)) return false;
+
+      lovedIds.add(lanternId);
+      setStoredArray(STORAGE_KEYS.lovedLanterns, Array.from(lovedIds));
+
+      const target = liveLanterns.find(x => String(x.id) === String(lanternId));
+      if (target) target.hearts = (target.hearts || 0) + 1;
+
+      renderLanternFeedList();
+      playSoftChime();
+
+      if (!String(lanternId).startsWith("seed-") && !String(lanternId).startsWith("local-")) {
+        try {
+          const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/rpc/increment_chill_heart`, {
+            method: "POST",
+            headers: sbHeaders,
+            body: JSON.stringify({ lantern_id: lanternId })
+          });
+          if (res.ok) {
+            const updatedCount = await res.json();
+            if (target && typeof updatedCount === "number") {
+              target.hearts = updatedCount;
+              renderLanternFeedList();
+            }
+          }
+        } catch {}
+      }
+      return true;
+    }
+
+    /* =========================================================================
+       5. BỘ TỔNG HỢP ÂM NHẠC ẤM ÁP (ELECTRIC PIANO + BASS + AMBIENCE, KHÔNG 8-BIT)
+    ========================================================================= */
+    class WarmSoundscapeEngine {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.musicGain = null;
+        this.ambienceGain = null;
+        this.musicVolume = 0.70;
+        this.ambienceVolume = 0.55;
+        this.stepTimer = null;
+        this.waveTimer = null;
+        this.chordStep = 0;
+        this.customMusicEl = null;
+        this.customCallEl = null;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.musicGain = this.ctx.createGain();
+        this.musicGain.gain.value = this.musicVolume * 0.42;
+        this.musicGain.connect(this.ctx.destination);
+
+        this.ambienceGain = this.ctx.createGain();
+        this.ambienceGain.gain.value = this.ambienceVolume * 0.35;
+        this.ambienceGain.connect(this.ctx.destination);
+
+        this.setupPinkNoiseBed();
+      }
+
+      setupPinkNoiseBed() {
+        const bufferSize = this.ctx.sampleRate * 3;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const output = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.035;
+          b6 = white * 0.115926;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        this.bedFilter = this.ctx.createBiquadFilter();
+        this.bedFilter.type = "lowpass";
+        this.bedFilter.frequency.value = 380;
+
+        this.waveGain = this.ctx.createGain();
+        this.waveGain.gain.value = 0.28;
+
+        noise.connect(this.bedFilter);
+        this.bedFilter.connect(this.waveGain);
+        this.waveGain.connect(this.ambienceGain);
+        noise.start();
+      }
+
+      playRhodesNote(freq, startTime, duration, velocity = 0.14) {
+        if (!this.ctx || !this.isPlaying) return;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const env = this.ctx.createGain();
+
+        // Warm sine + soft octave bell harmonic (Electric Piano tone, never harsh square)
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, startTime);
+
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+        const osc2Gain = this.ctx.createGain();
+        osc2Gain.gain.setValueAtTime(0.16, startTime);
+        osc2Gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.45);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1650, startTime);
+        filter.frequency.exponentialRampToValueAtTime(520, startTime + duration);
+
+        env.gain.setValueAtTime(0.0001, startTime);
+        env.gain.linearRampToValueAtTime(velocity, startTime + 0.045);
+        env.gain.exponentialRampToValueAtTime(velocity * 0.55, startTime + duration * 0.45);
+        env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc1.connect(filter);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(filter);
+        filter.connect(env);
+        env.connect(this.musicGain);
+
+        osc1.start(startTime);
+        osc2.start(startTime);
+        osc1.stop(startTime + duration + 0.05);
+        osc2.stop(startTime + duration + 0.05);
+      }
+
+      playWarmBass(freq, startTime, duration) {
+        if (!this.ctx || !this.isPlaying) return;
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const env = this.ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        filter.type = "lowpass";
+        filter.frequency.value = 320;
+
+        env.gain.setValueAtTime(0.0001, startTime);
+        env.gain.linearRampToValueAtTime(0.22, startTime + 0.06);
+        env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc.connect(filter);
+        filter.connect(env);
+        env.connect(this.musicGain);
+
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.05);
+      }
+
+      scheduleProgression() {
+        // Lush, nostalgic Fmaj9 -> Em7 -> Dm9 -> Cmaj9 / Bbmaj7 progression at ~68 BPM
+        const progressions = [
+          { bass: 87.31, notes: [261.63, 329.63, 392.00, 440.00], melody: [523.25, 493.88, 440.00] }, // Fmaj9
+          { bass: 82.41, notes: [246.94, 293.66, 392.00, 493.88], melody: [392.00, 440.00] },         // Em7
+          { bass: 73.42, notes: [220.00, 261.63, 329.63, 392.00], melody: [329.63, 349.23, 392.00] }, // Dm9
+          { bass: 65.41, notes: [196.00, 246.94, 293.66, 329.63], melody: [293.66, 261.63] }          // Cmaj9
+        ];
+
+        const tick = () => {
+          if (!this.isPlaying) return;
+          const now = this.ctx.currentTime + 0.05;
+          const chord = progressions[this.chordStep % progressions.length];
+
+          // Warm fingerstyle bass root
+          this.playWarmBass(chord.bass, now, 3.3);
+
+          // Rolled Rhodes chord voicings
+          chord.notes.forEach((n, idx) => {
+            this.playRhodesNote(n, now + idx * 0.075, 3.2, 0.095);
+          });
+
+          // Gentle lyrical top-line motif
+          chord.melody.forEach((m, idx) => {
+            this.playRhodesNote(m, now + 1.15 + idx * 0.72, 1.5, 0.075);
+          });
+
+          this.chordStep++;
+          this.stepTimer = setTimeout(tick, 3550);
+        };
+
+        tick();
+      }
+
+      scheduleShoreWaves() {
+        const swell = () => {
+          if (!this.isPlaying || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const isCafe = activeResolvedScene === "cafe";
+
+          if (isCafe) {
+            // Soft steady window rain & cozy room tone
+            this.bedFilter.frequency.setTargetAtTime(620, now, 0.8);
+            this.waveGain.gain.setTargetAtTime(0.24, now, 0.8);
+          } else {
+            // Slow ocean wave surge & foam retreat (~10.5s cycle)
+            this.bedFilter.frequency.cancelScheduledValues(now);
+            this.waveGain.gain.cancelScheduledValues(now);
+
+            this.bedFilter.frequency.setValueAtTime(240, now);
+            this.bedFilter.frequency.linearRampToValueAtTime(760, now + 4.2);
+            this.bedFilter.frequency.exponentialRampToValueAtTime(220, now + 9.8);
+
+            this.waveGain.gain.setValueAtTime(0.18, now);
+            this.waveGain.gain.linearRampToValueAtTime(0.62, now + 4.0);
+            this.waveGain.gain.exponentialRampToValueAtTime(0.16, now + 9.8);
+          }
+
+          this.waveTimer = setTimeout(swell, 10200);
+        };
+        swell();
+      }
+
+      playDistantHarborHorn() {
+        if (!this.ctx || !this.isPlaying) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const env = this.ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(146.83, now);
+        osc.frequency.linearRampToValueAtTime(142.0, now + 2.4);
+
+        filter.type = "lowpass";
+        filter.frequency.value = 340;
+
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.06, now + 0.45);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+
+        osc.connect(filter);
+        filter.connect(env);
+        env.connect(this.ambienceGain);
+
+        osc.start(now);
+        osc.stop(now + 2.7);
+      }
+
+      playSquishSound(intensity = 0.7) {
+        if (!this.ctx) this.init();
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const env = this.ctx.createGain();
+
+        osc.type = "sine";
+        const baseFreq = 190 + intensity * 120;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.85, now + 0.22);
+
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.linearRampToValueAtTime(0.12 * intensity, now + 0.03);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+
+        osc.connect(env);
+        env.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+
+      async toggle() {
+        this.init();
+        if (this.ctx.state === "suspended") {
+          await this.ctx.resume();
+        }
+        this.isPlaying = !this.isPlaying;
+
+        const dot = document.getElementById("audioStatusDot");
+        const label = document.getElementById("audioBtnText");
+
+        if (this.isPlaying) {
+          dot.classList.add("is-playing");
+          label.textContent = "Đang phát nhạc";
+          this.scheduleShoreWaves();
+          if (this.tryPlayCustomTrack()) return;
+          this.scheduleProgression();
+        } else {
+          dot.classList.remove("is-playing");
+          label.textContent = "Bật nhạc êm";
+          clearTimeout(this.stepTimer);
+          clearTimeout(this.waveTimer);
+          if (this.customMusicEl) this.customMusicEl.pause();
+        }
+      }
+
+      tryPlayCustomTrack() {
+        const url = activeResolvedScene === "cafe"
+          ? AUDIO_TRACKS.cafeMusicUrl
+          : AUDIO_TRACKS.beachMusicUrl;
+        if (!url) return false;
+        if (!this.customMusicEl) {
+          this.customMusicEl = new Audio(url);
+          this.customMusicEl.loop = true;
+        } else if (this.customMusicEl.src !== url) {
+          this.customMusicEl.src = url;
+        }
+        this.customMusicEl.volume = this.musicVolume;
+        this.customMusicEl.play().catch(() => {});
+        return true;
+      }
+
+      setMusicVolume(val) {
+        this.musicVolume = val / 100;
+        if (this.musicGain && this.ctx) {
+          this.musicGain.gain.setTargetAtTime(this.musicVolume * 0.42, this.ctx.currentTime, 0.1);
+        }
+        if (this.customMusicEl) this.customMusicEl.volume = this.musicVolume;
+      }
+
+      setAmbienceVolume(val) {
+        this.ambienceVolume = val / 100;
+        if (this.ambienceGain && this.ctx) {
+          this.ambienceGain.gain.setTargetAtTime(this.ambienceVolume * 0.35, this.ctx.currentTime, 0.1);
+        }
+      }
+    }
+
+    const soundEngine = new WarmSoundscapeEngine();
+
+    function playSoftChime() {
+      if (!soundEngine.ctx || !soundEngine.isPlaying) return;
+      const now = soundEngine.ctx.currentTime;
+      soundEngine.playRhodesNote(659.25, now, 1.1, 0.08);
+      soundEngine.playRhodesNote(880.00, now + 0.12, 1.3, 0.07);
+    }
+
+    /* =========================================================================
+       6. BỨC TRANH PHONG CẢNH ĐỘNG THEO GIỜ THỰC & SỰ KIỆN SỐNG
+    ========================================================================= */
+    const sceneCanvas = document.getElementById("sceneCanvas");
+    const sCtx = sceneCanvas.getContext("2d", { alpha: false });
+
+    let selectedSceneMode = "auto"; // auto | dawn | cafe | sunset | night
+    let activeResolvedScene = "sunset";
+    let isLowEndMode = localStorage.getItem(STORAGE_KEYS.lowEnd) === "1";
+
+    // Daily Random Animal Companions for Cafe Scene
+    const CAFE_ANIMALS = [
+      { id: "tabby", name: "Mèo Mướp Bơ", body: "#d98a4e", stripe: "#8f4e22", belly: "#f5e6d3", whisper: "Mèo Bơ khẽ rừ rừ và dụi đầu vào khung cửa kính..." },
+      { id: "shiba", name: "Cún Shiba Mochi", body: "#dda059", stripe: "#b8732e", belly: "#faf3e8", whisper: "Cún Mochi vểnh tai nghe tiếng chuông gió trước hiên quán..." },
+      { id: "capy", name: "Capybara Trầm", body: "#8c694a", stripe: "#5c422c", belly: "#a88260", whisper: "Capybara Trầm lim dim giữ trái quýt nhỏ trên đầu đầy bình thản..." },
+      { id: "bunny", name: "Thỏ Trắng Bông", body: "#f4efe6", stripe: "#d9cfc1", belly: "#ffffff", whisper: "Thỏ Bông khẽ nhúc nhích đôi tai dài bên tách cà phê ấm..." },
+      { id: "otter", name: "Rái Cá Sỏi", body: "#6e5849", stripe: "#47372d", belly: "#cbb8a6", whisper: "Rái cá Sỏi ôm viên cuội nhẵn, lật người thư giãn trên đệm..." }
+    ];
+
+    function getDailyAnimalIndex() {
+      const today = new Date().toISOString().slice(0, 10);
+      let hash = 0;
+      for (let i = 0; i < today.length; i++) {
+        hash = (hash * 31 + today.charCodeAt(i)) | 0;
+      }
+      return Math.abs(hash) % CAFE_ANIMALS.length;
+    }
+
+    let currentAnimalIdx = getDailyAnimalIndex();
+    let petHappyTimer = 0;
+
+    function resolveSceneByClock() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      // 05:00 - 07:30: Dawn Beach
+      if (mins >= 300 && mins < 450) return "dawn";
+      // 07:30 - 10:30 & 13:30 - 16:30: Commute / Workday Animal Cafe
+      if ((mins >= 450 && mins < 630) || (mins >= 810 && mins < 990)) return "cafe";
+      // 16:30 - 19:00: Sunset Beach
+      if (mins >= 990 && mins < 1140) return "sunset";
+      // Night Lantern Beach
+      return "night";
+    }
+
+    function updateSceneResolution() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const clockEl = document.getElementById("clockPreview");
+      if (clockEl) clockEl.textContent = `${hh}:${mm}`;
+
+      const prevScene = activeResolvedScene;
+      activeResolvedScene = selectedSceneMode === "auto" ? resolveSceneByClock() : selectedSceneMode;
+
+      const labelMap = {
+        dawn: "Bình minh biển",
+        cafe: "Quán cà phê",
+        sunset: "Hoàng hôn biển",
+        night: "Đêm hoa đăng"
+      };
+      const labelEl = document.getElementById("currentSceneLabel");
+      if (labelEl) {
+        labelEl.textContent = selectedSceneMode === "auto"
+          ? `Tự động • ${labelMap[activeResolvedScene]}`
+          : labelMap[activeResolvedScene];
+      }
+
+      const petBtn = document.getElementById("petrerollBtn");
+      const petNameEl = document.getElementById("petNameLabel");
+      if (petBtn && petNameEl) {
+        if (activeResolvedScene === "cafe") {
+          petBtn.style.display = "inline-flex";
+          petNameEl.textContent = CAFE_ANIMALS[currentAnimalIdx].name;
+        } else {
+          petBtn.style.display = "none";
+        }
+      }
+
+      if (prevScene !== activeResolvedScene && soundEngine.isPlaying) {
+        soundEngine.tryPlayCustomTrack();
+      }
+    }
+
+    // Living Entities on Canvas
+    let canvasW = 0, canvasH = 0;
+    let fishingBoats = [];
+    let shoreWaves = [];
+    let canvasLanterns = [];
+    let whisperTimer = null;
+    let lastEventTimestamp = 0;
+
+    const FISHERMEN_CALLS = [
+      "Tiếng thương dân gọi nhau từ xa: “Thuyền về bến sớm ơi, kéo neo lên thôi!”",
+      "Gió biển mang theo tiếng hò: “Mẻ cá sáng nay đầy khoang rồi bà con ơi!”",
+      "Xa xa ngoài mũi đá, hai chiếc thuyền gõ mạn gọi nhau vào bờ tránh sóng...",
+      "Tiếng máy tàu đánh cá nổ giòn tan rồi nhỏ dần phía đường chân trời..."
+    ];
+
+    function showEventWhisper(text) {
+      const el = document.getElementById("eventWhisper");
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add("is-visible");
+      clearTimeout(whisperTimer);
+      whisperTimer = setTimeout(() => {
+        el.classList.remove("is-visible");
+      }, 5200);
+    }
+
+    function initSceneEntities() {
+      fishingBoats = [
+        { x: 0.18, yRatio: 0.56, speed: 0.0085, dir: 1, scale: 0.9, hasLamp: true },
+        { x: 0.76, yRatio: 0.54, speed: 0.006, dir: -1, scale: 0.72, hasLamp: true }
+      ];
+      shoreWaves = [
+        { phase: 0.0 },
+        { phase: 0.33 },
+        { phase: 0.66 }
+      ];
+      syncCanvasLanterns();
+    }
+
+    function syncCanvasLanterns() {
+      const sample = liveLanterns.slice(0, isLowEndMode ? 6 : 11);
+      canvasLanterns = sample.map((item, i) => {
+        const existing = canvasLanterns.find(c => c.data.id === item.id);
+        if (existing) {
+          existing.data = item;
+          return existing;
+        }
+        return {
+          data: item,
+          x: 0.1 + ((i * 0.17) % 0.8),
+          y: 0.24 + ((i * 0.13) % 0.42),
+          vx: (i % 2 === 0 ? 1 : -1) * (0.004 + (i % 3) * 0.0015),
+          bobOffset: i * 1.4,
+          screenX: 0,
+          screenY: 0
+        };
+      });
+    }
+
+    function spawnRisingLantern(item) {
+      canvasLanterns.unshift({
+        data: item,
+        x: 0.48 + (Math.random() * 0.08 - 0.04),
+        y: 0.76,
+        vx: 0.006,
+        bobOffset: 0,
+        isNewlyReleased: true,
+        screenX: 0,
+        screenY: 0
+      });
+    }
+
+    function resizeSceneCanvas() {
+      const dpr = isLowEndMode ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      canvasW = window.innerWidth;
+      canvasH = window.innerHeight;
+      sceneCanvas.width = Math.floor(canvasW * dpr);
+      sceneCanvas.height = Math.floor(canvasH * dpr);
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Painterly Beach Rendering (Dawn / Sunset / Night)
+    function drawBeachScene(t, dt) {
+      const horizonY = canvasH * 0.55;
+      const shoreY = canvasH * 0.79;
+
+      // 1. Sky Watercolor Gradient
+      const skyGrad = sCtx.createLinearGradient(0, 0, 0, horizonY);
+      if (activeResolvedScene === "dawn") {
+        skyGrad.addColorStop(0, "#2c466b");
+        skyGrad.addColorStop(0.52, "#7e8ca6");
+        skyGrad.addColorStop(0.84, "#e6a77e");
+        skyGrad.addColorStop(1, "#f7d399");
+      } else if (activeResolvedScene === "sunset") {
+        skyGrad.addColorStop(0, "#1d2842");
+        skyGrad.addColorStop(0.45, "#694866");
+        skyGrad.addColorStop(0.8, "#d46e59");
+        skyGrad.addColorStop(1, "#f2b06d");
+      } else {
+        skyGrad.addColorStop(0, "#0b111c");
+        skyGrad.addColorStop(0.58, "#152338");
+        skyGrad.addColorStop(1, "#223652");
+      }
+      sCtx.fillStyle = skyGrad;
+      sCtx.fillRect(0, 0, canvasW, horizonY + 2);
+
+      // Stars at night
+      if (activeResolvedScene === "night") {
+        sCtx.fillStyle = "rgba(255, 248, 230, 0.72)";
+        const starCount = isLowEndMode ? 22 : 48;
+        for (let i = 0; i < starCount; i++) {
+          const sx = ((i * 197) % 1000) / 1000 * canvasW;
+          const sy = ((i * 89) % 1000) / 1000 * (horizonY * 0.78);
+          const twinkle = 0.45 + 0.55 * Math.sin(t * 1.4 + i);
+          sCtx.globalAlpha = twinkle * 0.8;
+          sCtx.fillRect(sx, sy, (i % 3 === 0 ? 2 : 1.3), (i % 3 === 0 ? 2 : 1.3));
+        }
+        sCtx.globalAlpha = 1;
+      }
+
+      // 2. Sun or Moon
+      const orbX = activeResolvedScene === "dawn" ? canvasW * 0.72 : (activeResolvedScene === "sunset" ? canvasW * 0.34 : canvasW * 0.74);
+      const orbY = activeResolvedScene === "night" ? horizonY * 0.34 : horizonY * 0.86;
+      const orbR = Math.min(canvasW, canvasH) * (activeResolvedScene === "night" ? 0.045 : 0.075);
+
+      const glow = sCtx.createRadialGradient(orbX, orbY, orbR * 0.2, orbX, orbY, orbR * 3.4);
+      if (activeResolvedScene === "night") {
+        glow.addColorStop(0, "rgba(255, 248, 224, 0.92)");
+        glow.addColorStop(0.35, "rgba(210, 226, 255, 0.22)");
+        glow.addColorStop(1, "rgba(210, 226, 255, 0)");
+      } else {
+        glow.addColorStop(0, "rgba(255, 238, 196, 0.95)");
+        glow.addColorStop(0.4, "rgba(247, 173, 104, 0.34)");
+        glow.addColorStop(1, "rgba(247, 173, 104, 0)");
+      }
+      sCtx.fillStyle = glow;
+      sCtx.beginPath();
+      sCtx.arc(orbX, orbY, orbR * 3.4, 0, Math.PI * 2);
+      sCtx.fill();
+
+      // Distant Coastal Headland Silhouette
+      sCtx.fillStyle = activeResolvedScene === "night" ? "#0d1624" : (activeResolvedScene === "dawn" ? "#475770" : "#3a3147");
+      sCtx.beginPath();
+      sCtx.moveTo(0, horizonY);
+      sCtx.quadraticCurveTo(canvasW * 0.14, horizonY - 26, canvasW * 0.32, horizonY);
+      sCtx.closePath();
+      sCtx.fill();
+
+      // 3. Ocean Surface
+      const seaGrad = sCtx.createLinearGradient(0, horizonY, 0, shoreY);
+      if (activeResolvedScene === "dawn") {
+        seaGrad.addColorStop(0, "#5c7694");
+        seaGrad.addColorStop(1, "#2a4763");
+      } else if (activeResolvedScene === "sunset") {
+        seaGrad.addColorStop(0, "#6e4e68");
+        seaGrad.addColorStop(1, "#24354d");
+      } else {
+        seaGrad.addColorStop(0, "#14243b");
+        seaGrad.addColorStop(1, "#0d1829");
+      }
+      sCtx.fillStyle = seaGrad;
+      sCtx.fillRect(0, horizonY, canvasW, shoreY - horizonY + 18);
+
+      // Shimmering Light Path on Water
+      const shimmerRows = isLowEndMode ? 10 : 18;
+      for (let i = 0; i < shimmerRows; i++) {
+        const prog = i / shimmerRows;
+        const wy = horizonY + 8 + prog * (shoreY - horizonY - 14);
+        const wWidth = (18 + prog * 95) * (0.75 + 0.25 * Math.sin(t * 2 + i));
+        const wx = orbX + Math.sin(t * 1.3 + i * 0.9) * (10 + prog * 18) - wWidth / 2;
+        sCtx.fillStyle = activeResolvedScene === "night"
+          ? `rgba(235, 242, 255, ${0.18 - prog * 0.12})`
+          : `rgba(255, 214, 153, ${0.26 - prog * 0.16})`;
+        sCtx.fillRect(wx, wy, wWidth, 2.2);
+      }
+
+      // 4. Fishing Boats Gliding Across Horizon (Living Event)
+      fishingBoats.forEach((boat, idx) => {
+        boat.x += boat.speed * boat.dir * dt;
+        if (boat.dir > 0 && boat.x > 1.12) boat.x = -0.12;
+        if (boat.dir < 0 && boat.x < -0.12) boat.x = 1.12;
+
+        const bx = boat.x * canvasW;
+        const by = canvasH * boat.yRatio + Math.sin(t * 1.8 + idx) * 2;
+        const sc = boat.scale * (canvasW < 480 ? 0.78 : 1);
+
+        sCtx.save();
+        sCtx.translate(bx, by);
+        if (boat.dir < 0) sCtx.scale(-1, 1);
+
+        // Wake ripple
+        sCtx.strokeStyle = "rgba(255, 240, 215, 0.22)";
+        sCtx.lineWidth = 1.4;
+        sCtx.beginPath();
+        sCtx.moveTo(-48 * sc, 4 * sc);
+        sCtx.lineTo(-14 * sc, 4 * sc);
+        sCtx.stroke();
+
+        // Wooden hull
+        sCtx.fillStyle = activeResolvedScene === "night" ? "#0b101a" : "#241d1c";
+        sCtx.beginPath();
+        sCtx.moveTo(-22 * sc, 0);
+        sCtx.lineTo(24 * sc, 0);
+        sCtx.lineTo(16 * sc, 7 * sc);
+        sCtx.lineTo(-16 * sc, 7 * sc);
+        sCtx.closePath();
+        sCtx.fill();
+
+        // Cabin & mast
+        sCtx.fillRect(-6 * sc, -7 * sc, 11 * sc, 7 * sc);
+        sCtx.fillRect(6 * sc, -16 * sc, 1.8 * sc, 16 * sc);
+
+        // Warm boat lantern
+        if (boat.hasLamp) {
+          sCtx.fillStyle = "#ffcb77";
+          sCtx.beginPath();
+          sCtx.arc(7 * sc, -16 * sc, 2.4 * sc, 0, Math.PI * 2);
+          sCtx.fill();
+        }
+        sCtx.restore();
+      });
+
+      // Trigger occasional fishermen call whisper during dawn/sunset
+      if ((activeResolvedScene === "dawn" || activeResolvedScene === "sunset") && t - lastEventTimestamp > 28) {
+        lastEventTimestamp = t;
+        const msg = FISHERMEN_CALLS[Math.floor(Math.random() * FISHERMEN_CALLS.length)];
+        showEventWhisper(msg);
+        if (soundEngine.isPlaying) soundEngine.playDistantHarborHorn();
+      }
+
+      // 5. Wet Sand Shore & Rolling Waves with Seafoam
+      const sandGrad = sCtx.createLinearGradient(0, shoreY - 10, 0, canvasH);
+      if (activeResolvedScene === "night") {
+        sandGrad.addColorStop(0, "#182232");
+        sandGrad.addColorStop(1, "#0f1520");
+      } else {
+        sandGrad.addColorStop(0, "#4a4348");
+        sandGrad.addColorStop(1, "#262329");
+      }
+      sCtx.fillStyle = sandGrad;
+      sCtx.fillRect(0, shoreY, canvasW, canvasH - shoreY);
+
+      shoreWaves.forEach((w) => {
+        const cycle = ((t * 0.095) + w.phase) % 1; // 0 -> 1 rolling onto shore
+        const waveY = shoreY - 16 + Math.sin(cycle * Math.PI * 0.85) * 32;
+        const alpha = Math.sin(cycle * Math.PI) * 0.55;
+
+        sCtx.strokeStyle = `rgba(245, 240, 230, ${alpha})`;
+        sCtx.lineWidth = 2.4;
+        sCtx.beginPath();
+        for (let x = 0; x <= canvasW; x += 36) {
+          const curve = Math.sin(x * 0.012 + t * 1.4 + w.phase * 6) * 4;
+          if (x === 0) sCtx.moveTo(x, waveY + curve);
+          else sCtx.lineTo(x, waveY + curve);
+        }
+        sCtx.stroke();
+      });
+    }
+
+    // Painterly Animal Cafe Rendering (Commute / Workday Scene)
+    function drawCafeScene(t) {
+      // Warm wooden cafe interior + large window looking at soft morning/afternoon street
+      const wallGrad = sCtx.createLinearGradient(0, 0, 0, canvasH);
+      wallGrad.addColorStop(0, "#382920");
+      wallGrad.addColorStop(1, "#211712");
+      sCtx.fillStyle = wallGrad;
+      sCtx.fillRect(0, 0, canvasW, canvasH);
+
+      const padX = Math.max(20, canvasW * 0.08);
+      const winTop = canvasH * 0.13;
+      const winH = canvasH * 0.52;
+      const winW = canvasW - padX * 2;
+
+      // Window outside daylight sky
+      const outGrad = sCtx.createLinearGradient(0, winTop, 0, winTop + winH);
+      outGrad.addColorStop(0, "#9ec3cf");
+      outGrad.addColorStop(0.65, "#e6d8be");
+      outGrad.addColorStop(1, "#c9b393");
+      sCtx.fillStyle = outGrad;
+      sCtx.fillRect(padX, winTop, winW, winH);
+
+      // Soft foliage & street buildings outside window
+      sCtx.fillStyle = "rgba(89, 117, 102, 0.55)";
+      sCtx.beginPath();
+      sCtx.arc(padX + winW * 0.2, winTop + winH * 0.72, winH * 0.34, 0, Math.PI * 2);
+      sCtx.arc(padX + winW * 0.82, winTop + winH * 0.68, winH * 0.38, 0, Math.PI * 2);
+      sCtx.fill();
+
+      // Sunbeam streaming through window
+      sCtx.fillStyle = "rgba(255, 242, 210, 0.11)";
+      sCtx.beginPath();
+      sCtx.moveTo(padX + winW * 0.15, winTop);
+      sCtx.lineTo(padX + winW * 0.65, winTop);
+      sCtx.lineTo(padX + winW * 0.9, canvasH * 0.85);
+      sCtx.lineTo(padX + winW * 0.2, canvasH * 0.85);
+      sCtx.closePath();
+      sCtx.fill();
+
+      // Window Mullions (Wooden Frame)
+      sCtx.strokeStyle = "#473224";
+      sCtx.lineWidth = 8;
+      sCtx.strokeRect(padX, winTop, winW, winH);
+      sCtx.beginPath();
+      sCtx.moveTo(padX + winW * 0.5, winTop);
+      sCtx.lineTo(padX + winW * 0.5, winTop + winH);
+      sCtx.stroke();
+
+      // Wooden Countertop
+      const tableY = winTop + winH - 6;
+      const tableGrad = sCtx.createLinearGradient(0, tableY, 0, canvasH);
+      tableGrad.addColorStop(0, "#6b4933");
+      tableGrad.addColorStop(0.25, "#523624");
+      tableGrad.addColorStop(1, "#2b1b12");
+      sCtx.fillStyle = tableGrad;
+      sCtx.fillRect(0, tableY, canvasW, canvasH - tableY);
+
+      // Steaming Ceramic Coffee Mug on Left
+      const mugX = canvasW * 0.24;
+      const mugY = tableY + 34;
+      sCtx.fillStyle = "#f2eadc";
+      sCtx.beginPath();
+      sCtx.roundRect(mugX - 22, mugY - 26, 44, 34, 8);
+      sCtx.fill();
+      sCtx.strokeStyle = "#f2eadc";
+      sCtx.lineWidth = 4;
+      sCtx.beginPath();
+      sCtx.arc(mugX + 22, mugY - 10, 9, -Math.PI / 2, Math.PI / 2);
+      sCtx.stroke();
+
+      // Gentle Steam Curls
+      sCtx.strokeStyle = "rgba(255, 250, 240, 0.35)";
+      sCtx.lineWidth = 2;
+      for (let s = 0; s < 2; s++) {
+        sCtx.beginPath();
+        const sx = mugX - 7 + s * 14;
+        const drift = Math.sin(t * 1.6 + s * 2) * 5;
+        sCtx.moveTo(sx, mugY - 34);
+        sCtx.quadraticCurveTo(sx + drift, mugY - 52, sx - drift, mugY - 70);
+        sCtx.stroke();
+      }
+
+      // Daily Animal Friend Sleeping / Relaxing on Cushion (Right Side)
+      const pet = CAFE_ANIMALS[currentAnimalIdx];
+      const px = canvasW * 0.66;
+      const py = tableY + 26;
+      const breathe = Math.sin(t * 2.1) * 2.4 + (petHappyTimer > 0 ? Math.sin(t * 18) * 3 : 0);
+
+      // Linen Cushion
+      sCtx.fillStyle = "#8a9a86";
+      sCtx.beginPath();
+      sCtx.ellipse(px, py + 12, 68, 22, 0, 0, Math.PI * 2);
+      sCtx.fill();
+
+      // Animal Body
+      sCtx.fillStyle = pet.body;
+      sCtx.beginPath();
+      sCtx.ellipse(px, py - 4 + breathe * 0.4, 46, 26 - breathe * 0.3, 0, 0, Math.PI * 2);
+      sCtx.fill();
+
+      // Animal Head
+      sCtx.beginPath();
+      sCtx.arc(px - 28, py - 14 + breathe * 0.5, 21, 0, Math.PI * 2);
+      sCtx.fill();
+
+      // Ears based on species
+      if (pet.id === "bunny") {
+        sCtx.beginPath();
+        sCtx.ellipse(px - 34, py - 38 + breathe * 0.5, 5, 16, -0.2, 0, Math.PI * 2);
+        sCtx.ellipse(px - 22, py - 38 + breathe * 0.5, 5, 16, 0.15, 0, Math.PI * 2);
+        sCtx.fill();
+      } else if (pet.id === "capy" || pet.id === "otter") {
+        sCtx.fillStyle = pet.stripe;
+        sCtx.beginPath();
+        sCtx.arc(px - 36, py - 30 + breathe * 0.5, 5, 0, Math.PI * 2);
+        sCtx.arc(px - 20, py - 30 + breathe * 0.5, 5, 0, Math.PI * 2);
+        sCtx.fill();
+        if (pet.id === "capy") {
+          // Tiny tangerine on Capybara's head
+          sCtx.fillStyle = "#e8842c";
+          sCtx.beginPath();
+          sCtx.arc(px - 28, py - 36 + breathe * 0.5, 6.5, 0, Math.PI * 2);
+          sCtx.fill();
+        }
+      } else {
+        // Cat / Shiba pointed ears
+        sCtx.beginPath();
+        sCtx.moveTo(px - 42, py - 26);
+        sCtx.lineTo(px - 38, py - 42);
+        sCtx.lineTo(px - 28, py - 31);
+        sCtx.moveTo(px - 26, py - 31);
+        sCtx.lineTo(px - 18, py - 42);
+        sCtx.lineTo(px - 13, py - 26);
+        sCtx.fill();
+      }
+
+      // Closed peaceful eyes
+      sCtx.strokeStyle = "#2b2019";
+      sCtx.lineWidth = 2;
+      sCtx.beginPath();
+      sCtx.arc(px - 34, py - 14 + breathe * 0.5, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+      sCtx.stroke();
+
+      // Gentle tail wag
+      const tailWag = Math.sin(t * 2.5) * 6;
+      sCtx.strokeStyle = pet.stripe;
+      sCtx.lineWidth = 7;
+      sCtx.lineCap = "round";
+      sCtx.beginPath();
+      sCtx.moveTo(px + 42, py - 2);
+      sCtx.quadraticCurveTo(px + 60, py - 14 + tailWag, px + 54, py - 24 + tailWag);
+      sCtx.stroke();
+    }
+
+    // Floating Interactive Lanterns Layer
+    function drawFloatingLanterns(t, dt) {
+      canvasLanterns.forEach((item) => {
+        item.x += item.vx * dt;
+        if (item.x > 0.92) item.vx = -Math.abs(item.vx);
+        if (item.x < 0.08) item.vx = Math.abs(item.vx);
+
+        if (item.isNewlyReleased && item.y > 0.34) {
+          item.y -= 0.025 * dt;
+        }
+
+        const lx = item.x * canvasW;
+        const ly = item.y * canvasH + Math.sin(t * 1.6 + item.bobOffset) * 5;
+        item.screenX = lx;
+        item.screenY = ly;
+
+        // Warm Lantern Aura
+        const aura = sCtx.createRadialGradient(lx, ly, 2, lx, ly, 28);
+        aura.addColorStop(0, "rgba(255, 223, 158, 0.85)");
+        aura.addColorStop(0.45, "rgba(232, 152, 72, 0.28)");
+        aura.addColorStop(1, "rgba(232, 152, 72, 0)");
+        sCtx.fillStyle = aura;
+        sCtx.beginPath();
+        sCtx.arc(lx, ly, 28, 0, Math.PI * 2);
+        sCtx.fill();
+
+        // Paper Lantern Body
+        sCtx.fillStyle = "#f5a956";
+        sCtx.beginPath();
+        sCtx.roundRect(lx - 8, ly - 10, 16, 20, 5);
+        sCtx.fill();
+
+        sCtx.fillStyle = "#fff1cf";
+        sCtx.beginPath();
+        sCtx.roundRect(lx - 4.5, ly - 6, 9, 12, 3);
+        sCtx.fill();
+      });
+    }
+
+    // Main Render Loop (Auto-Pauses when Tab is Hidden)
+    let lastFrameTime = performance.now();
+    let isTabVisible = true;
+
+    document.addEventListener("visibilitychange", () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible) {
+        lastFrameTime = performance.now();
+        requestAnimationFrame(renderLoop);
+      }
+    });
+
+    function renderLoop(now) {
+      if (!isTabVisible) return;
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+      lastFrameTime = now;
+      const t = now / 1000;
+
+      if (petHappyTimer > 0) petHappyTimer -= dt;
+
+      if (activeResolvedScene === "cafe") {
+        drawCafeScene(t);
+      } else {
+        drawBeachScene(t, dt);
+      }
+      drawFloatingLanterns(t, dt);
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // Tap / Click on Canvas (Hit-test Lanterns or Pet the Cafe Animal)
+    sceneCanvas.addEventListener("pointerdown", (e) => {
+      const rect = sceneCanvas.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+
+      // Check floating lanterns first (generous 34px radius for mobile fingers)
+      for (const item of canvasLanterns) {
+        const dist = Math.hypot(cx - item.screenX, cy - item.screenY);
+        if (dist <= 34) {
+          openSingleLanternModal(item.data);
+          return;
+        }
+      }
+
+      // Check Cafe Animal Petting
+      if (activeResolvedScene === "cafe") {
+        const px = canvasW * 0.66;
+        const py = canvasH * 0.65 + 20;
+        if (Math.hypot(cx - px, cy - py) <= 95) {
+          petHappyTimer = 1.4;
+          const pet = CAFE_ANIMALS[currentAnimalIdx];
+          showEventWhisper(pet.whisper);
+          soundEngine.playSquishSound(0.45);
+          if (navigator.vibrate) navigator.vibrate(10);
+        }
+      }
+    });
+
+    /* =========================================================================
+       7. MINI-GAME BÓP SQUISHY VẬT LÝ ĐÀN HỒI MỀM (SOFT-BODY SPRING MESH)
+    ========================================================================= */
+    const squishyCanvas = document.getElementById("squishyCanvas");
+    const sqCtx = squishyCanvas.getContext("2d");
+    const sqStage = document.getElementById("squishyStage");
+
+    let currentSquishShape = "bun";
+    let squishCounter = 0;
+    let isSquishModalOpen = false;
+    let sqNodes = [];
+    const SQ_NODE_COUNT = 18;
+    let sqPointer = { active: false, x: 0, y: 0, prevX: 0, prevY: 0 };
+
+    function initSquishyMesh() {
+      sqNodes = [];
+      for (let i = 0; i < SQ_NODE_COUNT; i++) {
+        const angle = (i / SQ_NODE_COUNT) * Math.PI * 2;
+        sqNodes.push({
+          angle,
+          baseR: 72,
+          r: 72,
+          vr: 0
+        });
+      }
+    }
+
+    function resizeSquishyCanvas() {
+      const rect = sqStage.getBoundingClientRect();
+      if (!rect.width) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      squishyCanvas.width = Math.floor(rect.width * dpr);
+      squishyCanvas.height = Math.floor(rect.height * dpr);
+      sqCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function applySquishForce(px, py, strength = 1) {
+      const rect = sqStage.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const dx = px - cx;
+      const dy = py - cy;
+      const touchAngle = Math.atan2(dy, dx);
+
+      sqNodes.forEach((node) => {
+        let diff = Math.abs(node.angle - touchAngle);
+        if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        if (diff < 1.1) {
+          const falloff = Math.cos((diff / 1.1) * (Math.PI / 2));
+          node.vr -= falloff * 13 * strength;
+        } else {
+          // Volume conservation bulge on opposite sides
+          node.vr += 4.2 * strength;
+        }
+      });
+    }
+
+    function renderSquishyLoop() {
+      if (!isSquishModalOpen) return;
+      const rect = sqStage.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      sqCtx.clearRect(0, 0, w, h);
+
+      // Update Hooke's law springs + neighbor smoothing
+      const stiffness = 0.085;
+      const damping = 0.84;
+
+      for (let i = 0; i < SQ_NODE_COUNT; i++) {
+        const n = sqNodes[i];
+        const prev = sqNodes[(i - 1 + SQ_NODE_COUNT) % SQ_NODE_COUNT];
+        const next = sqNodes[(i + 1) % SQ_NODE_COUNT];
+
+        const springForce = (n.baseR - n.r) * stiffness;
+        const neighborPull = ((prev.r + next.r) * 0.5 - n.r) * 0.14;
+        n.vr = (n.vr + springForce + neighborPull) * damping;
+        n.r += n.vr;
+        n.r = Math.max(38, Math.min(108, n.r));
+      }
+
+      // Compute vertices
+      const pts = sqNodes.map((n) => {
+        let rx = n.r * 1.14;
+        let ry = n.r * 0.94;
+        if (currentSquishShape === "drop") {
+          rx = n.r * 0.95;
+          ry = n.r * 1.12;
+        }
+        return {
+          x: cx + Math.cos(n.angle) * rx,
+          y: cy + Math.sin(n.angle) * ry
+        };
+      });
+
+      // Soft shadow
+      sqCtx.fillStyle = "rgba(0, 0, 0, 0.24)";
+      sqCtx.beginPath();
+      sqCtx.ellipse(cx, cy + 78, 68, 14, 0, 0, Math.PI * 2);
+      sqCtx.fill();
+
+      // Shape Palette
+      const palettes = {
+        bun: { fill: "#f7efe1", shade: "#e0cfb4", cheek: "#eda19d" },
+        cat: { fill: "#f2c38f", shade: "#d49859", cheek: "#e88b84" },
+        drop: { fill: "#8ecae6", shade: "#5aa3c7", cheek: "#b8e6ff" },
+        bear: { fill: "#b08463", shade: "#875f42", cheek: "#df8b82" }
+      };
+      const pal = palettes[currentSquishShape] || palettes.bun;
+
+      // Smooth closed Catmull-Rom / quadratic curve
+      sqCtx.fillStyle = pal.fill;
+      sqCtx.strokeStyle = pal.shade;
+      sqCtx.lineWidth = 3;
+      sqCtx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const curr = pts[i];
+        const next = pts[(i + 1) % pts.length];
+        const midX = (curr.x + next.x) * 0.5;
+        const midY = (curr.y + next.y) * 0.5;
+        if (i === 0) {
+          const prev = pts[pts.length - 1];
+          sqCtx.moveTo((prev.x + curr.x) * 0.5, (prev.y + curr.y) * 0.5);
+        }
+        sqCtx.quadraticCurveTo(curr.x, curr.y, midX, midY);
+      }
+      sqCtx.closePath();
+      sqCtx.fill();
+      sqCtx.stroke();
+
+      // Cute ears for Cat & Bear
+      if (currentSquishShape === "cat" || currentSquishShape === "bear") {
+        const topPt = pts[Math.floor(SQ_NODE_COUNT * 0.75)];
+        sqCtx.fillStyle = pal.fill;
+        sqCtx.beginPath();
+        sqCtx.arc(topPt.x - 32, topPt.y + 8, 15, 0, Math.PI * 2);
+        sqCtx.arc(topPt.x + 32, topPt.y + 8, 15, 0, Math.PI * 2);
+        sqCtx.fill();
+      }
+
+      // Cute relaxing face on squishy
+      const avgCompression = (72 - sqNodes[0].r) * 0.25;
+      sqCtx.strokeStyle = "#3b2f26";
+      sqCtx.lineWidth = 2.6;
+      sqCtx.lineCap = "round";
+
+      // Happy curved eyes when squished
+      sqCtx.beginPath();
+      sqCtx.arc(cx - 20, cy - 4 + avgCompression, 5, Math.PI, 0);
+      sqCtx.stroke();
+      sqCtx.beginPath();
+      sqCtx.arc(cx + 20, cy - 4 + avgCompression, 5, Math.PI, 0);
+      sqCtx.stroke();
+
+      // Rosy cheeks
+      sqCtx.fillStyle = pal.cheek;
+      sqCtx.beginPath();
+      sqCtx.ellipse(cx - 28, cy + 8 + avgCompression, 7, 4.5, 0, 0, Math.PI * 2);
+      sqCtx.ellipse(cx + 28, cy + 8 + avgCompression, 7, 4.5, 0, 0, Math.PI * 2);
+      sqCtx.fill();
+
+      // Tiny smile
+      sqCtx.beginPath();
+      sqCtx.arc(cx, cy + 7 + avgCompression, 5, 0.1 * Math.PI, 0.9 * Math.PI);
+      sqCtx.stroke();
+
+      requestAnimationFrame(renderSquishyLoop);
+    }
+
+    sqStage.addEventListener("pointerdown", (e) => {
+      const rect = sqStage.getBoundingClientRect();
+      sqPointer.active = true;
+      sqPointer.x = e.clientX - rect.left;
+      sqPointer.y = e.clientY - rect.top;
+      applySquishForce(sqPointer.x, sqPointer.y, 1.15);
+      squishCounter++;
+      document.getElementById("squishCount").textContent = squishCounter;
+      soundEngine.playSquishSound(0.8);
+      if (navigator.vibrate) navigator.vibrate(14);
+    });
+
+    sqStage.addEventListener("pointermove", (e) => {
+      if (!sqPointer.active) return;
+      const rect = sqStage.getBoundingClientRect();
+      const nx = e.clientX - rect.left;
+      const ny = e.clientY - rect.top;
+      applySquishForce(nx, ny, 0.45);
+    });
+
+    window.addEventListener("pointerup", () => {
+      sqPointer.active = false;
+    });
+
+    /* =========================================================================
+       8. TƯƠNG TÁC GIAO DIỆN & ĐIỀU HƯỚNG
+    ========================================================================= */
+    function openModal(id) {
+      closeAllPopovers();
+      document.getElementById(id).classList.add("is-open");
+      if (id === "squishyBackdrop") {
+        isSquishModalOpen = true;
+        resizeSquishyCanvas();
+        requestAnimationFrame(renderSquishyLoop);
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("is-open");
+      if (id === "squishyBackdrop") {
+        isSquishModalOpen = false;
+      }
+    }
+
+    function closeAllPopovers() {
+      document.getElementById("scenePopover").classList.remove("is-open");
+      document.getElementById("mixerPopover").classList.remove("is-open");
+      document.getElementById("sceneToggleBtn").setAttribute("aria-expanded", "false");
+      document.getElementById("mixerToggleBtn").setAttribute("aria-expanded", "false");
+    }
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+    });
+
+    document.querySelectorAll(".backdrop").forEach((bd) => {
+      bd.addEventListener("click", (e) => {
+        if (e.target === bd) closeModal(bd.id);
+      });
+    });
+
+    // Scene Popover Toggle
+    document.getElementById("sceneToggleBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const pop = document.getElementById("scenePopover");
+      const wasOpen = pop.classList.contains("is-open");
+      closeAllPopovers();
+      if (!wasOpen) {
+        pop.classList.add("is-open");
+        e.currentTarget.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    document.getElementById("sceneOptions").addEventListener("click", (e) => {
+      const opt = e.target.closest(".scene-opt");
+      if (!opt) return;
+      document.querySelectorAll(".scene-opt").forEach(b => b.classList.remove("is-selected"));
+      opt.classList.add("is-selected");
+      selectedSceneMode = opt.dataset.scene;
+      updateSceneResolution();
+      closeAllPopovers();
+    });
+
+    // Reroll Daily Animal Friend
+    document.getElementById("petrerollBtn").addEventListener("click", () => {
+      currentAnimalIdx = (currentAnimalIdx + 1) % CAFE_ANIMALS.length;
+      updateSceneResolution();
+      petHappyTimer = 1.2;
+      showEventWhisper(CAFE_ANIMALS[currentAnimalIdx].whisper);
+    });
+
+    // Audio & Mixer Popover
+    document.getElementById("audioToggleBtn").addEventListener("click", () => {
+      soundEngine.toggle();
+    });
+
+    document.getElementById("mixerToggleBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const pop = document.getElementById("mixerPopover");
+      const wasOpen = pop.classList.contains("is-open");
+      closeAllPopovers();
+      if (!wasOpen) {
+        pop.classList.add("is-open");
+        e.currentTarget.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    document.getElementById("musicVolSlider").addEventListener("input", (e) => {
+      document.getElementById("musicVolVal").textContent = `${e.target.value}%`;
+      soundEngine.setMusicVolume(Number(e.target.value));
+    });
+
+    document.getElementById("ambienceVolSlider").addEventListener("input", (e) => {
+      document.getElementById("ambienceVolVal").textContent = `${e.target.value}%`;
+      soundEngine.setAmbienceVolume(Number(e.target.value));
+    });
+
+    const lowEndCheckbox = document.getElementById("lowEndToggle");
+    lowEndCheckbox.checked = isLowEndMode;
+    lowEndCheckbox.addEventListener("change", (e) => {
+      isLowEndMode = e.target.checked;
+      localStorage.setItem(STORAGE_KEYS.lowEnd, isLowEndMode ? "1" : "0");
+      resizeSceneCanvas();
+      syncCanvasLanterns();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".popover-panel") && !e.target.closest(".pill-btn")) {
+        closeAllPopovers();
+      }
+    });
+
+    // Dock Buttons
+    document.getElementById("openReleaseBtn").addEventListener("click", () => {
+      openModal("releaseBackdrop");
+      setTimeout(() => document.getElementById("lanternTextarea").focus(), 100);
+    });
+
+    document.getElementById("openSkyListBtn").addEventListener("click", () => {
+      renderLanternFeedList();
+      openModal("skyListBackdrop");
+    });
+
+    let activeNoteCategory = "all";
+    function refreshGentleNoteCard() {
+      const note = getNextUniqueGentleNote(activeNoteCategory);
+      document.getElementById("noteQuoteText").textContent = `“${note.text}”`;
+      document.getElementById("noteTopicLabel").textContent = `Chủ đề: ${note.label}`;
+    }
+
+    document.getElementById("openNotesBtn").addEventListener("click", () => {
+      refreshGentleNoteCard();
+      openModal("notesBackdrop");
+    });
+
+    document.getElementById("nextNoteBtn").addEventListener("click", refreshGentleNoteCard);
+
+    document.getElementById("noteCategoryChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#noteCategoryChips .chip").forEach(c => c.classList.remove("is-active"));
+      chip.classList.add("is-active");
+      activeNoteCategory = chip.dataset.cat;
+      refreshGentleNoteCard();
+    });
+
+    document.getElementById("openSquishyBtn").addEventListener("click", () => {
+      openModal("squishyBackdrop");
+    });
+
+    document.getElementById("squishyShapeChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#squishyShapeChips .chip").forEach(c => c.classList.remove("is-active"));
+      chip.classList.add("is-active");
+      currentSquishShape = chip.dataset.shape;
+      applySquishForce(140, 120, 0.8);
+    });
+
+    // Release Lantern Composer Logic
+    let selectedReleaseMood = "binh-yen";
+    let lastSubmittedText = "";
+
+    document.getElementById("releaseMoodChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#releaseMoodChips .chip").forEach(c => c.classList.remove("is-active"));
+      chip.classList.add("is-active");
+      selectedReleaseMood = chip.dataset.mood;
+    });
+
+    const lanternTextarea = document.getElementById("lanternTextarea");
+    lanternTextarea.addEventListener("input", () => {
+      document.getElementById("charCount").textContent = lanternTextarea.value.length;
+    });
+
+    document.getElementById("promptSuggestions").addEventListener("click", (e) => {
+      const btn = e.target.closest(".mini-chip");
+      if (!btn) return;
+      lanternTextarea.value = btn.dataset.fill;
+      document.getElementById("charCount").textContent = lanternTextarea.value.length;
+    });
+
+    function showReplyLetterFor(text, mood) {
+      const letter = generateUniqueReplyLetter(text, mood);
+      document.getElementById("replySalutation").textContent = letter.op;
+      document.getElementById("replyBody").textContent = letter.body;
+      document.getElementById("replySignoff").textContent = letter.signoff;
+      openModal("replyLetterBackdrop");
+    }
+
+    document.getElementById("submitLanternBtn").addEventListener("click", async () => {
+      const content = lanternTextarea.value.trim();
+      if (!content) {
+        lanternTextarea.focus();
+        return;
+      }
+      lastSubmittedText = content;
+      lanternTextarea.value = "";
+      document.getElementById("charCount").textContent = "0";
+      closeModal("releaseBackdrop");
+
+      showEventWhisper("Chiếc đèn của bạn đang nhẹ nhàng trôi đi...");
+      await publishLanternToSupabase(content, activeResolvedScene, selectedReleaseMood);
+
+      setTimeout(() => {
+        showReplyLetterFor(lastSubmittedText, selectedReleaseMood);
+      }, 1500);
+    });
+
+    document.getElementById("anotherReplyBtn").addEventListener("click", () => {
+      showReplyLetterFor(lastSubmittedText, selectedReleaseMood);
+    });
+
+    // Format relative time in Vietnamese
+    function formatRelativeTime(iso) {
+      const diffSec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diffSec < 60) return "Vừa thả";
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins} phút trước`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs} giờ trước`;
+      return `${Math.floor(hrs / 24)} ngày trước`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderLanternFeedList() {
+      const container = document.getElementById("lanternListContainer");
+      if (!container) return;
+      const lovedIds = new Set(getStoredArray(STORAGE_KEYS.lovedLanterns));
+
+      container.innerHTML = liveLanterns.slice(0, 20).map((item) => {
+        const isLoved = lovedIds.has(String(item.id));
+        return `
+          <article class="lantern-item">
+            <p class="lantern-item-text">“${escapeHtml(item.content)}”</p>
+            <div class="lantern-item-foot">
+              <span>${formatRelativeTime(item.created_at)}</span>
+              <button type="button" class="chill-heart-btn ${isLoved ? "is-loved" : ""}" data-heart-id="${escapeHtml(item.id)}">
+                <svg viewBox="0 0 24 24" fill="${isLoved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                <span>${item.hearts || 0} Đồng chill</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("lanternListContainer").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".chill-heart-btn");
+      if (!btn) return;
+      await sendChillHeart(btn.dataset.heartId);
+    });
+
+    // Single Floating Lantern Modal
+    let activeSingleLanternId = null;
+
+    function openSingleLanternModal(item) {
+      activeSingleLanternId = String(item.id);
+      const lovedIds = new Set(getStoredArray(STORAGE_KEYS.lovedLanterns));
+      const isLoved = lovedIds.has(activeSingleLanternId);
+
+      document.getElementById("singleLanternMeta").textContent = formatRelativeTime(item.created_at);
+      document.getElementById("singleLanternText").textContent = `“${item.content}”`;
+      const btn = document.getElementById("singleLanternHeartBtn");
+      btn.classList.toggle("is-loved", isLoved);
+      document.getElementById("singleLanternHeartCount").textContent = `${item.hearts || 0} Đồng chill`;
+      openModal("singleLanternBackdrop");
+    }
+
+    document.getElementById("singleLanternHeartBtn").addEventListener("click", async () => {
+      if (!activeSingleLanternId) return;
+      await sendChillHeart(activeSingleLanternId);
+      const target = liveLanterns.find(x => String(x.id) === activeSingleLanternId);
+      if (target) {
+        document.getElementById("singleLanternHeartBtn").classList.add("is-loved");
+        document.getElementById("singleLanternHeartCount").textContent = `${target.hearts || 0} Đồng chill`;
+      }
+    });
+
+    /* =========================================================================
+       9. KHỞI CHẠY ỨNG DỤNG
+    ========================================================================= */
+    window.addEventListener("resize", () => {
+      resizeSceneCanvas();
+      if (isSquishModalOpen) resizeSquishyCanvas();
+    });
+
+    updateSceneResolution();
+    resizeSceneCanvas();
+    initSceneEntities();
+    initSquishyMesh();
+    fetchLanternsFromSupabase();
+
+    // Update real-time clock & refresh community lanterns gently every 35s
+    setInterval(updateSceneResolution, 30000);
+    setInterval(() => {
+      if (isTabVisible) fetchLanternsFromSupabase();
+    }, 35000);
+
+    requestAnimationFrame(renderLoop);
+  </script>
+</body>
+</html>
